@@ -5,4 +5,3 @@ dbg*.mjs
 sim*.mjs
 shot.mjs
 verify.mjs
-.makefun/
