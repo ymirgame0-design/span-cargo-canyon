@@ -1,0 +1,8 @@
+out/
+node_modules/
+*.log
+dbg*.mjs
+sim*.mjs
+shot.mjs
+verify.mjs
+.makefun/
