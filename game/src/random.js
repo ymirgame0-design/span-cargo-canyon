@@ -1,12 +1,18 @@
-// Deterministic randomness so a seed always rebuilds the same terrain and challenge, which is what
-// makes the staged screenshots repeatable.
-export function createRandom(seed) {
-  let s = (seed >>> 0) || 0x9e3779b9;
-  return function next() {
-    // xorshift32: fast, good enough for level layout, never zero.
-    s ^= s << 13; s >>>= 0;
-    s ^= s >>> 17;
-    s ^= s << 5; s >>>= 0;
-    return s / 4294967296;
+// Deterministic PRNG so a seed replays the same layout and screenshots stay stable.
+export function makeRng(seed) {
+  let s = seed >>> 0 || 0x9e3779b9;
+  return function rng() {
+    s |= 0; s = (s + 0x6d2b79f5) | 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+}
+
+export function range(rng, lo, hi) {
+  return lo + (hi - lo) * rng();
+}
+
+export function pick(rng, arr) {
+  return arr[Math.floor(rng() * arr.length) % arr.length];
 }

@@ -5,14 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SPAN — Cargo Canyon</title>
 <style>
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #14101f; }
-  #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
-  #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  html, body { margin: 0; height: 100%; background: #0b0f14; overflow: hidden; }
+  canvas { display: block; margin: 0 auto; background: #0b0f14; }
 </style>
 </head>
 <body>
-<canvas id="game" aria-label="SPAN: build a truss bridge across a canyon and carry a golden ball into the goal cup on the far side"></canvas>
-<p id="status" role="status" aria-live="polite"></p>
+<canvas id="stage" width="1280" height="720"></canvas>
 <script type="module" src="./src/main.js"></script>
 </body>
 </html>

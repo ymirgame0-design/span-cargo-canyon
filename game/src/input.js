@@ -1,49 +1,26 @@
-// Pointer and keyboard input. The build screen wants a press, a drag and a release; the test
-// screen wants one-shot keys. Everything is in stage coordinates (the canvas may be scaled).
-import { STAGE } from './config.js';
+// Pointer + keyboard, normalized to the canvas coordinate space.
+export function attachInput(canvas, view) {
+  const state = { x: view.w * 0.5, y: 120, down: false, space: false, keyDrop: false };
 
-export function createInput(canvas) {
-  const pointer = { x: 0, y: 0, down: false };
-  let pressedAt = null;
-  let released = null;
-  const keys = new Set();
-  const oneShots = new Set();
-
-  function toStage(clientX, clientY) {
+  function toCanvas(ev) {
     const rect = canvas.getBoundingClientRect();
-    return { x: (clientX - rect.left) * (STAGE.w / rect.width), y: (clientY - rect.top) * (STAGE.h / rect.height) };
+    const sx = view.w / rect.width;
+    const sy = view.h / rect.height;
+    state.x = (ev.clientX - rect.left) * sx;
+    state.y = (ev.clientY - rect.top) * sy;
   }
 
-  canvas.addEventListener('pointerdown', (ev) => {
-    try { canvas.setPointerCapture(ev.pointerId); } catch { /* some browsers refuse; harmless */ }
-    const p = toStage(ev.clientX, ev.clientY);
-    pointer.x = p.x; pointer.y = p.y; pointer.down = true;
-    pressedAt = p;
-  });
-  canvas.addEventListener('pointermove', (ev) => {
-    const p = toStage(ev.clientX, ev.clientY);
-    pointer.x = p.x; pointer.y = p.y;
-  });
-  canvas.addEventListener('pointerup', (ev) => {
-    const p = toStage(ev.clientX, ev.clientY);
-    pointer.x = p.x; pointer.y = p.y; pointer.down = false;
-    if (pressedAt) released = { from: pressedAt, to: p };
-    pressedAt = null;
-  });
-  canvas.addEventListener('pointercancel', () => { pressedAt = null; pointer.down = false; });
+  canvas.addEventListener('pointermove', toCanvas);
+  canvas.addEventListener('pointerdown', (ev) => { state.down = true; toCanvas(ev); });
+  canvas.addEventListener('pointerup', () => { state.down = false; });
+  canvas.addEventListener('pointerleave', () => { state.down = false; });
 
   window.addEventListener('keydown', (ev) => {
-    if (!keys.has(ev.key)) oneShots.add(ev.key);
-    keys.add(ev.key);
-    if ([' ', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(ev.key)) ev.preventDefault();
+    if (ev.code === 'Space') { ev.preventDefault(); state.space = true; state.keyDrop = true; }
   });
-  window.addEventListener('keyup', (ev) => keys.delete(ev.key));
+  window.addEventListener('keyup', (ev) => {
+    if (ev.code === 'Space') state.space = false;
+  });
 
-  return {
-    pointer,
-    get pressed() { return pressedAt; },
-    takeDrag() { const r = released; released = null; return r; },
-    takeKey() { const k = oneShots.size ? [...oneShots][0] : null; oneShots.clear(); return k; },
-    keys,
-  };
+  return state;
 }
